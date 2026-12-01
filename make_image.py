@@ -62,6 +62,14 @@ def heart(d, cx, cy, s, fill):
                (cx, cy + s)], fill=fill)
 
 
+def star4(d, cx, cy, r, fill):
+    """A 4-pointed sparkle star centred at (cx, cy), r = point radius."""
+    k = r * 0.26
+    d.polygon([(cx, cy - r), (cx + k, cy - k), (cx + r, cy),
+               (cx + k, cy + k), (cx, cy + r), (cx - k, cy + k),
+               (cx - r, cy), (cx - k, cy - k)], fill=fill)
+
+
 def main():
     rng = random.Random(7)
     img = Image.new("RGB", (W, H), BG_TOP)
@@ -86,7 +94,8 @@ def main():
         d.ellipse([x - r, y - r, x + r, y + r],
                   fill=(255, 255, 255, a))
     for (hx, hy, hs) in [(300, 420, 34), (1760, 330, 28), (1880, 900, 40),
-                         (180, 1080, 26), (420, 170, 22), (1620, 620, 20)]:
+                         (180, 1080, 26), (420, 170, 22), (1620, 620, 20),
+                         (1500, 1130, 18), (560, 1030, 18), (1940, 480, 16)]:
         heart(d, hx, hy, hs, (255, 170, 190, 110))
 
     # ---- caption addressed to the judge ----
@@ -182,6 +191,10 @@ def main():
         d.ellipse([ex - 36, ey - 62, ex + 36, ey + 62], fill=(30, 30, 30))
         d.ellipse([ex - 52, ey - 92, ex + 2, ey - 38], fill=WHITE)
         d.ellipse([ex + 34, ey + 42, ex + 62, ey + 70], fill=WHITE)
+        # 4-point star sparkles: a big one catching the light, a tiny
+        # companion sparkle low on the iris
+        star4(d, ex - 26, ey - 52, 40, (255, 255, 255, 235))
+        star4(d, ex + 50, ey + 48, 16, (255, 255, 255, 220))
 
     # ---- blush ----
     d.ellipse([cx - 268, cy + 96, cx - 168, cy + 150],
@@ -225,6 +238,18 @@ def main():
     # ---- tiny steam hearts rising from the cup ----
     heart(d, cx - 120, 700, 26, (255, 170, 190, 150))
     heart(d, cx + 150, 620, 20, (255, 170, 190, 130))
+
+    # ---- soft vignette: gently darken the corners so the kitten pops ----
+    vig = Image.new("L", (W, H), 58)
+    vd = ImageDraw.Draw(vig)
+    for k in range(32, -1, -1):
+        f = k / 32
+        rx = int(W * (0.34 + 0.41 * f))
+        ry = int(H * (0.34 + 0.41 * f))
+        vd.ellipse([W // 2 - rx, H // 2 - ry, W // 2 + rx, H // 2 + ry],
+                   fill=int(58 * f))
+    dark = Image.new("RGB", (W, H), (70, 35, 20))
+    img = Image.composite(dark, img, vig)
 
     img = img.resize(FINAL, Image.LANCZOS)
     img.save(OUT, format="PNG")
